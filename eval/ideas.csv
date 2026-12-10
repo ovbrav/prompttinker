@@ -1,0 +1,87 @@
+idea,expected
+make me a workout plan,workout
+i want to get in shape for summer,workout
+build muscle at home with no equipment,workout
+training plan for my first 5k,workout
+gym routine for a beginner 3 days a week,workout
+meal plan to lose weight,meal
+cheap healthy recipes for college students,meal
+what should i eat before a run,meal
+high protein vegetarian dinner ideas,meal
+grocery list for a week of meals,meal
+plan a trip to japan,travel
+3 day itinerary for new york,travel
+things to do in chicago with kids,travel
+road trip from LA to seattle,travel
+weekend in paris on a budget,travel
+help me write a cover letter for a barista job,job
+resume for software internship,job
+practice interview questions for a data analyst job,job
+improve my linkedin headline,job
+write an email to my professor asking for an extension,message
+email to my landlord about the broken heater,message
+reply to my boss saying i can't come in friday,message
+birthday message for my mom,message
+text to my friend apologizing for missing her party,message
+python script that renames files by date,code
+fix this javascript error,code
+write a sql query to find duplicate emails,code
+make a website for my portfolio in html and css,code
+excel formula to sum a column if another column says yes,code
+write a poem about rain,creative
+short story about a robot who learns to paint,creative
+funny rap about pizza,creative
+bedtime story for my little brother,creative
+tiktok script for my roblox game,social
+instagram caption for my bakery,social
+tweet announcing my new app,social
+product description for handmade candles,social
+youtube video title ideas for a minecraft build,social
+summarize this article,summarize
+give me the key points of this lecture,summarize
+tl;dr of the attached report,summarize
+recap of chapter 5 of the great gatsby,summarize
+iphone vs android,compare
+should i buy a macbook air or a gaming laptop,compare
+compare community college and university for computer science,compare
+pros and cons of renting vs buying a car,compare
+explain quantum computing,learn
+how does the stock market work,learn
+teach me the basics of calculus,learn
+why is the sky blue,learn
+study for my biology exam next week,learn
+ideas for my little sister's birthday party,ideas
+brainstorm names for my dog,ideas
+ways to make money as a teenager,ideas
+science fair project ideas,ideas
+make a plan to save 1000 dollars,plan
+schedule for studying while working part time,plan
+roadmap to become a machine learning engineer,plan
+translate this to spanish,general
+tell me a fun fact,general
+make it better,general
+leg day routine for someone with bad knees,workout
+how many calories should i eat to bulk,meal
+cheap breakfast ideas i can make in 5 minutes,meal
+what to pack for a week in iceland,travel
+2 week backpacking route through italy,travel
+tell me about yourself answer for an internship interview,job
+make my resume sound more professional,job
+email asking my teacher for a recommendation letter,message
+slack message telling my team the deadline moved,message
+javascript function that checks if a password is strong,code
+my python code says index out of range,code
+lua script for a roblox door that opens when touched,code
+song lyrics about summer break,creative
+scary story for a campfire,creative
+linkedin post about finishing my first project,social
+facebook ad for a car wash,social
+summary of the french revolution for a quiz,summarize
+which is better for beginners python or javascript,compare
+nintendo switch or steam deck,compare
+explain how neural networks learn,learn
+what is the difference between weather and climate,learn
+names for a drone startup,ideas
+fun things to do on a rainy day,ideas
+plan to learn guitar in 3 months,plan
+write a speech for my grandpa's 80th birthday,general

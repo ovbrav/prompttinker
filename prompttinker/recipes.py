@@ -13,6 +13,7 @@ recipes come first. The last recipe ("general") matches everything.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 
@@ -42,7 +43,7 @@ RECIPES = (
         name="workout",
         noun="workout plans",
         keywords=r"\b(workout|work out|exercise|gym|fitness|lift(ing)?|strength training|"
-                 r"cardio|marathon|5k|10k|get (fit|in shape)|build muscle|training plan)\b",
+                 r"cardio|marathon|5k|10k|get (fit|in shape)|build muscle|training plan|leg day|arm day|abs|squats?|push-?ups|pull-?ups|stretching|yoga)\b",
         verb="Create",
         role="You are a certified personal trainer who designs safe, realistic programs.",
         details_heading="About me",
@@ -100,7 +101,7 @@ RECIPES = (
     Recipe(
         name="travel",
         noun="travel plans",
-        keywords=r"\b(trip|travel|itinerary|vacation|holiday|visit(ing)?|things to do in|road trip|weekend in)\b",
+        keywords=r"\b(trip|travel|itinerary|vacation|holiday|visit(ing)?|things to do in|road trip|weekend in|backpacking|pack for|flights?|hotels?|route through)\b",
         verb="Plan",
         role="You are an experienced travel planner who knows how to fit a lot into a realistic schedule.",
         details_heading="About the trip",
@@ -125,7 +126,7 @@ RECIPES = (
     Recipe(
         name="job",
         noun="job applications",
-        keywords=r"\b(resume|résumé|cv|cover letter|interview|internship|job|linkedin|hiring|recruiter|portfolio)\b",
+        keywords=r"\b(resume|résumé|cv|cover letter|interview|internship|job|linkedin|hiring|recruiter)\b",
         verb="Write",
         role="You are a career coach who has reviewed thousands of applications for competitive roles.",
         details_heading="About me and the role",
@@ -175,10 +176,35 @@ RECIPES = (
         output_format="A subject line, then the message body.",
     ),
     Recipe(
+        name="social",
+        noun="social and marketing copy",
+        keywords=r"\b(post(?! request)|tweet|instagram|tiktok|youtube|caption|ad|advert|marketing|slogan|tagline|"
+                 r"product description|newsletter|bio|headline|thread)\b",
+        verb="Write",
+        role="You are a social media copywriter who writes posts people actually stop to read.",
+        slots=(
+            Slot("Platform", "Which platform is it for?",
+                 "[platform, e.g. Instagram, LinkedIn, TikTok]",
+                 r"\b(instagram|tiktok|linkedin|twitter|x|youtube|facebook|reddit|threads|bluesky)\b"),
+            Slot("Audience", "Who's the audience?",
+                 "[who you want to reach]",
+                 r"\b(audience|followers|customers|students|gamers|parents|recruiters)\b"),
+            Slot("Goal", "What should people do after seeing it (click, comment, buy, follow)?",
+                 "[what you want people to do]",
+                 r"\b(click|comment|buy|follow|sign up|share|subscribe|visit)\b"),
+        ),
+        requirements=(
+            "Hook the reader in the first line.",
+            "Match the length and style of the platform.",
+            "End with one clear call to action.",
+        ),
+        output_format="Three different versions, each labelled, so I can pick one.",
+    ),
+    Recipe(
         name="code",
         noun="coding tasks",
         keywords=r"\b(code|(python|bash|shell|js|javascript|apple) script|script (that|to)|function|python|javascript|typescript|java|c\+\+|html|css|sql|regex|api|"
-                 r"program|app|website|bug|error|debug|excel formula|spreadsheet formula)\b",
+                 r"program|app|website|bug|error|debug|excel formula|spreadsheet formula|lua|luau|index out of range|exception|crash(es|ing)?)\b",
         verb="Write",
         role="You are a senior software developer who writes simple, well-commented code for beginners.",
         slots=(
@@ -224,31 +250,6 @@ RECIPES = (
         output_format="A title, then the piece.",
     ),
     Recipe(
-        name="social",
-        noun="social and marketing copy",
-        keywords=r"\b(post|tweet|instagram|tiktok|youtube|caption|ad|advert|marketing|slogan|tagline|"
-                 r"product description|newsletter|bio|headline|thread)\b",
-        verb="Write",
-        role="You are a social media copywriter who writes posts people actually stop to read.",
-        slots=(
-            Slot("Platform", "Which platform is it for?",
-                 "[platform, e.g. Instagram, LinkedIn, TikTok]",
-                 r"\b(instagram|tiktok|linkedin|twitter|x|youtube|facebook|reddit|threads|bluesky)\b"),
-            Slot("Audience", "Who's the audience?",
-                 "[who you want to reach]",
-                 r"\b(audience|followers|customers|students|gamers|parents|recruiters)\b"),
-            Slot("Goal", "What should people do after seeing it (click, comment, buy, follow)?",
-                 "[what you want people to do]",
-                 r"\b(click|comment|buy|follow|sign up|share|subscribe|visit)\b"),
-        ),
-        requirements=(
-            "Hook the reader in the first line.",
-            "Match the length and style of the platform.",
-            "End with one clear call to action.",
-        ),
-        output_format="Three different versions, each labelled, so I can pick one.",
-    ),
-    Recipe(
         name="summarize",
         noun="summaries",
         keywords=r"\b(summari[sz]e|summary|tl;?dr|recap|key points|main points|notes on)\b",
@@ -276,7 +277,7 @@ RECIPES = (
     Recipe(
         name="compare",
         noun="comparisons and decisions",
-        keywords=r"\b(compare|comparison|vs\.?|versus|difference between|which is better|should i|choose between|pros and cons)\b",
+        keywords=r"\b(compare|comparison|vs\.?|versus|difference between|which is better|which one|choose between|pros and cons|or)\b",
         verb="Compare",
         role="You are a practical, unbiased advisor who gives a clear recommendation.",
         details_heading="My situation",
@@ -322,7 +323,7 @@ RECIPES = (
     Recipe(
         name="ideas",
         noun="brainstorms",
-        keywords=r"\b(ideas?|brainstorm|names? for|suggestions?|suggest|options for|ways to|tips)\b",
+        keywords=r"\b(ideas?|brainstorm|names? for|suggestions?|suggest|options for|ways to|tips|things to do)\b",
         verb="Brainstorm",
         role="You are a creative strategist who generates varied, practical ideas.",
         slots=(
@@ -391,10 +392,30 @@ RECIPES = (
 )
 
 
-def find_recipe(text: str) -> Recipe:
-    import re
+BROAD = {"plan", "ideas"}
 
-    for recipe in RECIPES:
-        if re.search(recipe.keywords, text, flags=re.IGNORECASE):
-            return recipe
-    return RECIPES[-1]
+
+def _matches(recipe: Recipe, text: str) -> list:
+    return [m for m in re.finditer(recipe.keywords, text, flags=re.IGNORECASE)]
+
+
+def find_recipe(text: str) -> Recipe:
+    """Pick the recipe that best fits the request.
+
+    The recipe with the most distinct keyword matches wins. Ties go to the recipe
+    whose first match comes earliest in the request (people usually name the thing
+    they want first: "plan to learn guitar" is a plan, "lua script for a game" is code),
+    then to the order of RECIPES. The broad recipes ("plan", "ideas") lose ties to a
+    specific one, so "plan a trip" is travel. "general" is the fallback when nothing matches.
+    """
+    best, best_key = RECIPES[-1], None
+    for order, recipe in enumerate(RECIPES[:-1]):
+        found = _matches(recipe, text)
+        if not found:
+            continue
+        distinct = len({m.group(0).lower() for m in found})
+        broad = recipe.name in BROAD
+        key = (-distinct, broad, found[0].start(), order)
+        if best_key is None or key < best_key:
+            best, best_key = recipe, key
+    return best

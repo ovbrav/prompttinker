@@ -84,8 +84,8 @@ class RewriteTaskTests(unittest.TestCase):
     def test_things_to_make_are_created_not_explained(self):
         self.assertEqual(self.rw("study plan for my calc exam"), "Create a study plan for my calc exam.")
 
-    def test_script_for_video_is_not_code(self):
-        self.assertEqual(find_recipe("tiktok script for my roblox game").name, "creative")
+    def test_video_script_is_not_code(self):
+        self.assertEqual(find_recipe("tiktok script for my roblox game").name, "social")
         self.assertEqual(find_recipe("write a script to back up my photos").name, "code")
 
     def test_capital_i(self):
