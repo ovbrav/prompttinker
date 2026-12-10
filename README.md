@@ -6,47 +6,7 @@ You type what you'd normally type. PromptTinker gives you back a prompt with an 
 the details the answer depends on, requirements and an output format. It runs **offline**, needs **no
 account or API key**, and has **zero dependencies**: just Python.
 
-```text
-$ prompttinker improve "make me a workout plan"
-
-A few quick questions make the prompt much better (press Enter to skip any):
-? What's your main goal (for example lose fat, build muscle, run a 5k)? build muscle
-? How experienced are you (beginner, intermediate, advanced)? beginner
-? How many days a week, and how long per session? 3 days, 45 min
-
-=== Your improved prompt ===
-
-You are a certified personal trainer who designs safe, realistic programs.
-
-Task: Create a workout plan for me.
-
-About me:
-- Goal: build muscle
-- Fitness level: beginner
-- Schedule: 3 days, 45 min
-- Equipment: [full gym / dumbbells at home / no equipment]
-- Injuries or limits: [any injuries or limits, or "none"]
-
-Requirements:
-- Include a warm-up and cool-down for every session.
-- Give sets, reps and rest time for every exercise.
-- Explain how to progress from week to week.
-- Offer an easier swap for any exercise a beginner might struggle with.
-- If a detail above is still in [brackets], make a sensible assumption, state it in one line at the top, and continue.
-
-Output format: One table per week with columns Day | Exercise | Sets x Reps | Rest, then a short "How to progress" section.
-
-What changed:
-  - Rewrote your request as a direct instruction: "Create a workout plan for me."
-  - Added an expert role: "You are a certified personal trainer who designs safe, realistic programs."
-  - Added your answers for goal, fitness level, schedule.
-  - Added [blanks] for details that change the answer: equipment, injuries or limits. Fill them in for a better result.
-  - Added 4 requirements that make workout plans better.
-  - Specified the output format: One table per week with columns Day | Exercise | Sets x Reps | Rest, then a short "How to progress" section.
-  - Told the AI to state its assumptions instead of guessing silently.
-
-Score: 2.3/10 -> 8/10  (offline improver)
-```
+![PromptTinker turning "make me a workout plan" into a full prompt](docs/demo.gif)
 
 Copy the prompt into any AI chat. More before/after examples are in **[examples.md](examples.md)**.
 
@@ -125,6 +85,7 @@ More detail, including how to add your own recipe, is in **[docs/GUIDE.md](docs/
 ```bash
 python3 -m unittest discover -s tests -t .   # run the tests
 python3 scripts/make_examples.py               # regenerate examples.md
+pip install pillow && python3 scripts/make_demo_gif.py   # regenerate docs/demo.gif (Pillow is only needed for this)
 ```
 
 Tests run on Linux, macOS and Windows on every push (see `.github/workflows/tests.yml`).
