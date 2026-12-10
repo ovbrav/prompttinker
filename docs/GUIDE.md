@@ -25,7 +25,8 @@ and a general fallback.
 
 Each recipe has:
 
-- **keywords**: a pattern that recognises the request (the first match wins, so specific recipes come first)
+- **keywords**: a pattern that recognises the request. The recipe with the most distinct keyword matches wins;
+  ties go to the earliest match, and the broad recipes (`plan`, `ideas`) lose ties to specific ones
 - **role**: the expert the AI should act as
 - **slots**: the details the answer depends on, each with a question, a `[placeholder]`,
   and a pattern that spots whether your request already mentions it
@@ -42,13 +43,19 @@ Each recipe has:
 
 ## Add your own recipe
 
-Add a `Recipe(...)` to `RECIPES` in `prompttinker/recipes.py`, above the `general` recipe and above any
-broader recipe that would match first. Then add a line to `test_find_recipe` in `tests/test_local.py`
-and run the tests:
+Add a `Recipe(...)` to `RECIPES` in `prompttinker/recipes.py`, above the `general` recipe. Then:
+
+1. Add a few example ideas for it to `eval/ideas.csv` and a line to `test_find_recipe` in `tests/test_local.py`.
+2. Regenerate the web demo's data and the examples: `python3 scripts/build_web.py && python3 scripts/make_examples.py`
+3. Run the tests and the evaluation:
 
 ```bash
 python3 -m unittest discover -s tests -t .
+python3 eval/evaluate.py
 ```
+
+Don't add the held-out ideas' words to your recipe just to raise its score: that set only means
+something if the rules never saw it.
 
 ## AI mode
 

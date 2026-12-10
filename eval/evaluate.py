@@ -4,7 +4,10 @@ For each idea in eval/ideas.csv it checks:
   - recipe accuracy: did PromptTinker recognise the kind of request correctly?
   - score lift: checker score before and after improving
 
-Run from the repo root:  python eval/evaluate.py          (add --json for machine-readable output)
+Run from the repo root:
+    python eval/evaluate.py             # development set (eval/ideas.csv)
+    python eval/evaluate.py --heldout   # held-out set (eval/heldout.csv): never used to tune the rules
+    add --json for machine-readable output
 """
 
 import csv
@@ -48,7 +51,8 @@ def evaluate(rows=None):
 
 
 def main():
-    report = evaluate()
+    path = ROOT / "eval" / ("heldout.csv" if "--heldout" in sys.argv else "ideas.csv")
+    report = evaluate(load(path))
     if "--json" in sys.argv:
         print(json.dumps(report, indent=2))
         return
