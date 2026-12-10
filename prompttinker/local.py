@@ -12,7 +12,7 @@ Every line in "What changed" describes something this module actually did.
 from __future__ import annotations
 
 import re
-from typing import Callable, Optional
+from typing import Callable
 
 from .recipes import Recipe, find_recipe
 from .result import ImproveResult
@@ -23,7 +23,9 @@ _LEADING_FILLER = re.compile(r"^(hey|hi|hello|yo|ok|okay|so|um+|uh+)\b[,!.\s]*",
 _POLITE_ASK = re.compile(
     r"^((can|could|would|will) you\s+(please\s+)?|please\s+|pls\s+|plz\s+)", re.IGNORECASE
 )
-_WANT_TO = re.compile(r"^(i want to|i need to|i'd like to|i would like to|help me( to)?|teach me( how)?( to)?)\s+", re.IGNORECASE)
+_WANT_TO = re.compile(
+    r"^(i want to|i need to|i'd like to|i would like to|help me( to)?|teach me( how)?( to)?)\s+", re.IGNORECASE
+)
 _WANT_THING = re.compile(r"^(i want|i need|i'd like|i would like)\s+", re.IGNORECASE)
 _GENERIC_VERB = re.compile(
     r"^(make|give|get|create|write|generate|produce|come up with|build|draft|put together|prepare|do)"
@@ -112,7 +114,8 @@ def rewrite_task(sentence: str, recipe: Recipe) -> str:
     obj = s.strip()
     if not obj:
         return ""
-    if re.match(r"^(it|this|that|them|these|those)\b", obj, re.IGNORECASE) or re.fullmatch(r"(a|an|the)", obj, re.IGNORECASE):
+    pronoun = re.match(r"^(it|this|that|them|these|those)\b", obj, re.IGNORECASE)
+    if pronoun or re.fullmatch(r"(a|an|the)", obj, re.IGNORECASE):
         # "make it better": nothing to restructure, so keep the user's words.
         return _fix_case(sentence.strip().rstrip(" .!?")) + "."
     verb = recipe.verb
@@ -149,7 +152,7 @@ def _missing_slots(recipe: Recipe, text: str) -> tuple:
 
 def improve_local(
     idea: str,
-    ask: Optional[AskFn] = None,
+    ask: AskFn | None = None,
     max_questions: int = 3,
 ) -> ImproveResult:
     """Improve a rough prompt without any AI model.

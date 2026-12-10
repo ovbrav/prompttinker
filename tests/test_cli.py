@@ -32,7 +32,8 @@ class CliTests(unittest.TestCase):
 
     def test_check_json(self):
         code, out, _ = run("check", "--json", "write a poem")
-        self.assertEqual(json.loads(out)["scores"].keys(), {"clear_task", "context", "constraints", "output_format", "examples", "ambiguity"})
+        dims = {"clear_task", "context", "constraints", "output_format", "examples", "ambiguity"}
+        self.assertEqual(json.loads(out)["scores"].keys(), dims)
 
     def test_check_file_and_stdin(self):
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
@@ -110,6 +111,43 @@ class CliTests(unittest.TestCase):
     def test_json_on_templates(self):
         self.assertEqual(len(json.loads(run("templates", "list", "--json")[1])), 15)
         self.assertIn("body", json.loads(run("templates", "show", "email", "--json")[1]))
+
+
+class ClipboardTests(unittest.TestCase):
+    def test_copy_flag_uses_clipboard(self):
+        with mock.patch.object(cli, "copy_to_clipboard", return_value=True) as cp:
+            code, out, _ = run("improve", "--copy", "poem about rain")
+        self.assertEqual(code, 0)
+        self.assertTrue(cp.call_args[0][0].startswith("You are"))
+        self.assertIn("Copied to your clipboard.", out)
+
+    def test_copy_failure_is_reported(self):
+        with mock.patch.object(cli, "copy_to_clipboard", return_value=False):
+            _, out, _ = run("improve", "-c", "poem about rain")
+        self.assertIn("Couldn't copy", out)
+
+    def test_copy_with_prompt_only_reports_on_stderr(self):
+        with mock.patch.object(cli, "copy_to_clipboard", return_value=False):
+            _, out, err = run("improve", "-c", "--prompt-only", "poem about rain")
+        self.assertNotIn("Couldn't", out)
+        self.assertIn("Couldn't copy", err)
+
+    def test_copy_to_clipboard_tries_available_tools(self):
+        with mock.patch("shutil.which", side_effect=lambda c: "/usr/bin/xclip" if c == "xclip" else None), \
+                mock.patch("subprocess.run") as run_:
+            self.assertTrue(cli.copy_to_clipboard("hi"))
+        self.assertEqual(run_.call_args[0][0][0], "xclip")
+        self.assertEqual(run_.call_args[1]["input"], "hi")
+
+    def test_copy_to_clipboard_none_available(self):
+        with mock.patch("shutil.which", return_value=None):
+            self.assertFalse(cli.copy_to_clipboard("hi"))
+
+    def test_copy_to_clipboard_tool_fails(self):
+        import subprocess
+        with mock.patch("shutil.which", return_value="/bin/pbcopy"), \
+                mock.patch("subprocess.run", side_effect=subprocess.CalledProcessError(1, "x")):
+            self.assertFalse(cli.copy_to_clipboard("hi"))
 
 
 class StyleTests(unittest.TestCase):

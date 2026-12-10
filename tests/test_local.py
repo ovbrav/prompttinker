@@ -73,7 +73,9 @@ class RewriteTaskTests(unittest.TestCase):
         self.assertEqual(self.rw("summary of this article"), "Summarize this article.")
 
     def test_question_without_question_mark(self):
-        self.assertEqual(self.rw("what should I eat before a run"), "Answer this question: What should I eat before a run?")
+        self.assertEqual(
+            self.rw("what should I eat before a run"), "Answer this question: What should I eat before a run?"
+        )
 
     def test_weak_question_word_needs_question_mark(self):
         self.assertEqual(self.rw("do my homework"), "Help me with my homework.")

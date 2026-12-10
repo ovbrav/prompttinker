@@ -5,15 +5,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
+import subprocess
 import sys
-from typing import Optional
 
 from . import __version__
 from .ai import AIError, improve_ai, resolve_config
 from .checker import DIMENSIONS, LABELS, check
 from .local import improve_local
 from .templates import get_template, list_templates
-
 
 # ---------------------------------------------------------------- output helpers
 
@@ -85,6 +85,28 @@ def terminal_ask(style: Style):
     return ask
 
 
+CLIPBOARD_COMMANDS = (
+    ("pbcopy",),                       # macOS
+    ("clip",),                         # Windows
+    ("wl-copy",),                      # Linux, Wayland
+    ("xclip", "-selection", "clipboard"),  # Linux, X11
+    ("xsel", "--clipboard", "--input"),
+)
+
+
+def copy_to_clipboard(text: str) -> bool:
+    """Copy text with the system's clipboard tool. Returns False if none worked."""
+    for cmd in CLIPBOARD_COMMANDS:
+        if shutil.which(cmd[0]):
+            try:
+                subprocess.run(cmd, input=text, text=True, check=True, timeout=5,
+                               encoding="utf-16" if cmd[0] == "clip" else "utf-8")
+                return True
+            except (OSError, subprocess.SubprocessError):
+                continue
+    return False
+
+
 # ---------------------------------------------------------------- commands
 
 def cmd_check(args) -> int:
@@ -136,8 +158,12 @@ def cmd_improve(args) -> int:
         print(json.dumps(data, indent=2))
         return 0
 
+    copied = copy_to_clipboard(result.prompt) if args.copy else False
+
     if args.prompt_only:
         print(result.prompt)
+        if args.copy and not copied:
+            print("Couldn't copy: no clipboard tool found.", file=sys.stderr)
         return 0
 
     print()
@@ -154,7 +180,10 @@ def cmd_improve(args) -> int:
         for q in result.open_questions:
             print(f"  - {q}")
     print()
-    print(f"Score: {s.score(before)} -> {s.score(after)}  " + s.dim(f"({'AI' if result.source == 'ai' else 'offline'} improver)"))
+    source = "AI" if result.source == "ai" else "offline"
+    print(f"Score: {s.score(before)} -> {s.score(after)}  " + s.dim(f"({source} improver)"))
+    if args.copy:
+        print(s.green("Copied to your clipboard.") if copied else s.yellow("Couldn't copy: no clipboard tool found."))
     return 0
 
 
@@ -193,8 +222,9 @@ def cmd_templates_show(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--no-color", action="store_true", default=argparse.SUPPRESS, help="plain output without colors")
-    common.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="machine-readable JSON output")
+    hidden = argparse.SUPPRESS  # so the flags work before or after a subcommand
+    common.add_argument("--no-color", action="store_true", default=hidden, help="plain output without colors")
+    common.add_argument("--json", action="store_true", default=hidden, help="machine-readable JSON output")
 
     parser = argparse.ArgumentParser(
         prog="prompttinker",
@@ -212,7 +242,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_imp.add_argument("text", nargs="*", help="your rough idea (or use -f, or pipe it in)")
     p_imp.add_argument("-f", "--file", help="read the idea from a file")
     p_imp.add_argument("--no-questions", action="store_true", help="don't ask follow-up questions")
-    p_imp.add_argument("--prompt-only", action="store_true", help="print only the improved prompt (good for copying)")
+    p_imp.add_argument("--prompt-only", action="store_true", help="print only the improved prompt (good for piping)")
+    p_imp.add_argument("-c", "--copy", action="store_true", help="copy the improved prompt to your clipboard")
     ai = p_imp.add_argument_group("AI mode (optional)")
     ai.add_argument("--ai", action="store_true", help="use an OpenAI-compatible model (LM Studio, Ollama, OpenAI...)")
     ai.add_argument("--base-url", help="API base URL (default http://localhost:1234/v1)")
@@ -232,7 +263,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[list] = None) -> int:
+def main(argv: list | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     # --no-color/--json work at any level (e.g. "templates --no-color list").

@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Callable
 
 from .result import ImproveResult
 
@@ -69,7 +69,7 @@ def config_path() -> Path:
     return Path("~/.config/prompttinker/config.json").expanduser()
 
 
-def load_config_file(path: Optional[Path] = None) -> dict:
+def load_config_file(path: Path | None = None) -> dict:
     path = path or config_path()
     try:
         with open(path, encoding="utf-8") as fh:
@@ -83,7 +83,7 @@ def load_config_file(path: Optional[Path] = None) -> dict:
     return data
 
 
-def resolve_config(cli: Optional[dict] = None, env: Optional[dict] = None, file_data: Optional[dict] = None) -> AIConfig:
+def resolve_config(cli: dict | None = None, env: dict | None = None, file_data: dict | None = None) -> AIConfig:
     cli = cli or {}
     env = os.environ if env is None else env
     file_data = load_config_file() if file_data is None else file_data
@@ -160,7 +160,7 @@ def _ask_model(config: AIConfig, user_content: str) -> dict:
 def improve_ai(
     idea: str,
     config: AIConfig,
-    ask: Optional[Callable[[str], str]] = None,
+    ask: Callable[[str], str] | None = None,
     max_questions: int = 3,
 ) -> ImproveResult:
     """Improve a prompt with an AI model. If `ask` is given, the model's questions

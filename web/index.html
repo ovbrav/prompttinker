@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptTinker</title>
+<meta name="claude:search" content="PromptTinker web demo: type a rough idea for an AI chatbot and get back a structured prompt with an expert role, task, details, requirements and output format. Shows a before and after quality score, a fill-in form for missing details and a copy button. A prompt improver and prompt checker that runs in the browser.">
+<meta name="description" content="Turn rough ideas into better AI prompts. Runs in your browser, no sign-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: a precise, friendly workbench; plain words, no hype.
+   IDEA: a machinist's before/after gauge: rough stock goes in, a finished part comes out.
+   PICTURE: the live tool itself: input, gauge (before -> after), finished prompt.
+   COLOUR and TYPE: deep sea ground band, sky + signal pink accents, white work surface; Hanken Grotesk + JetBrains Mono.
+   LAYOUT: header band with the input, then result in two columns (prompt | gauge, details, changes), stacked on phones. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f7fb,#0b1220);--ink:light-dark(#0a2540,#e6eefb);--muted:light-dark(#4b5d73,#9fb2cc);
+  --card:light-dark(#ffffff,#121c2e);--line:light-dark(#d9e2ee,#24324a);
+  --sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#2fbf71;--mid:#f2b13c;--low:#ff5c8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:var(--sea);color:#fff;padding-bottom:clamp(36px,5vw,64px)}
+h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h1 b{font-weight:700}
+.lede{color:#cfe3f5;max-width:62ch;margin:0 0 22px;font-size:17px}
+.inrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:stretch}
+textarea{width:100%;min-height:64px;resize:vertical;font:inherit;font-size:18px;padding:14px 16px;border-radius:12px;border:2px solid transparent;background:#fff;color:#0a2540}
+textarea:focus{outline:none;border-color:var(--sky)}
+button{font:inherit;cursor:pointer;border-radius:12px;min-height:44px}
+.go{background:var(--pink);color:#fff;border:0;font-weight:700;font-size:17px;padding:0 26px}
+.go:focus-visible,.chip:focus-visible,.copy:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.chips span{color:#9fc4e4;font-size:14px;margin-right:4px}
+.chip{background:transparent;color:#fff;border:1px solid #3d5f84;padding:6px 12px;font-size:14px;min-height:36px}
+.chip:hover{border-color:var(--sky)}
+main .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+h2{font-size:20px;margin:0 0 12px;line-height:1.2}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.head h2{margin:0}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;background:light-dark(#f4f7fb,#0b1220);border-radius:10px;padding:16px;max-height:none}
+pre mark{background:light-dark(#ffe1ea,#4a1d2c);color:inherit;border-radius:4px;padding:0 2px}
+.copy{background:var(--ink);color:var(--card);border:0;padding:0 18px;font-weight:500}
+.gauge{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:6px}
+.big{font-size:clamp(32px,5vw,44px);font-weight:700;line-height:1;white-space:nowrap}
+.big small{font-size:15px;font-weight:400;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:6px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;transition:width .6s ease}
+.cap{color:var(--muted);font-size:14px;margin:0 0 18px}
+.dims{display:grid;gap:8px;margin:0 0 4px;padding:0;list-style:none}
+.dims li{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.dims .bar{height:8px}
+.dims .bar i.b{background:light-dark(#b8c6d8,#3a4b66)}
+.dims .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.side{display:grid;gap:24px}
+label{display:block;font-weight:500;font-size:15px;margin:12px 0 4px}
+input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+ul.changes{margin:0;padding-left:20px}ul.changes li{margin:4px 0}
+.empty{color:var(--muted)}
+.note{color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:14px}
+footer a,.note a{color:inherit}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin:0 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:860px){main .grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.inrow{grid-template-columns:minmax(0,1fr)}.go{min-height:52px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1><b>PromptTinker</b> turns rough ideas into prompts that work</h1>
+    <p class="lede">Type what you'd normally ask an AI. Get back a prompt with an expert role, a clear task, the details that matter, requirements and an output format. It runs right here in your browser: nothing is sent anywhere.</p>
+    <form id="f" class="inrow">
+      <textarea id="idea" aria-label="Your rough idea" placeholder="e.g. make me a workout plan" rows="2"></textarea>
+      <button class="go" type="submit">Improve it</button>
+    </form>
+    <div class="chips" id="chips"><span>Try:</span></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap grid">
+    <section class="card">
+      <div class="head"><h2>Your improved prompt</h2><button class="copy" id="copy" type="button">Copy</button></div>
+      <pre id="out" aria-live="polite"></pre>
+      <p class="note" id="hint"></p>
+    </section>
+    <div class="side">
+      <section class="card">
+        <h2>Prompt score</h2>
+        <div class="gauge">
+          <div class="big" id="before">0<small>/10</small></div>
+          <div class="bar" aria-hidden="true"><i id="gaugebar"></i></div>
+          <div class="big" id="after">0<small>/10</small></div>
+        </div>
+        <p class="cap">Your idea, then the improved prompt, scored on six things good prompts have.</p>
+        <p class="legend"><span><i style="background:light-dark(#b8c6d8,#3a4b66)"></i>Before</span><span><i style="background:var(--ok)"></i>After</span></p>
+        <ul class="dims" id="dims"></ul>
+      </section>
+      <section class="card" id="detailsCard">
+        <h2>Fill in the details</h2>
+        <p class="note">The prompt updates as you type. Anything you leave empty stays a [blank] and the AI will state its assumption.</p>
+        <div id="fields"></div>
+      </section>
+      <section class="card">
+        <h2>What changed</h2>
+        <ul class="changes" id="changes"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    PromptTinker <span id="ver"></span> is a free, open-source command-line tool; this page runs the same logic in JavaScript, tested to give identical results.
+    <a href="https://github.com/ovbrav/prompttinker">Source on GitHub</a>.
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="prompttinker.js"></script>
+<script>
+{
+  const PT = window.PromptTinker;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const EXAMPLES = ["make me a workout plan", "write an email to my professor asking for an extension",
+    "explain quantum computing", "python script that renames photos by date", "plan a 3 day trip to chicago"];
+  const LABELS = window.PT_DATA.checker.labels;
+  const answers = {};
+  let current = "";
+
+  const color = (v) => v >= 7 ? "var(--ok)" : v >= 4 ? "var(--mid)" : "var(--low)";
+  const fmt = (v) => Number.isInteger(v) ? String(v) : v.toFixed(1);
+
+  function render() {
+    const idea = $("idea").value.trim();
+    if (!idea) return;
+    if (idea !== current) {
+      current = idea;
+      for (const k of Object.keys(answers)) delete answers[k];
+      buildFields(PT.improveLocal(idea));
+    }
+    const r = PT.improveLocal(idea, answers);
+    $("out").innerHTML = esc(r.prompt).replace(/\[[^\]\n]+\]/g, (m) => `<mark>${m}</mark>`);
+    $("hint").textContent = r.open_questions.length
+      ? `Highlighted parts are blanks. Fill them in on the right, or leave them.`
+      : `No blanks left. Copy it into ChatGPT, Claude, Gemini or any AI chat.`;
+    $("changes").innerHTML = r.changes.map((c) => `<li>${esc(c)}</li>`).join("");
+
+    const b = PT.check(idea), a = PT.check(r.prompt);
+    $("before").innerHTML = `${fmt(b.overall)}<small>/10</small>`;
+    $("after").innerHTML = `${fmt(a.overall)}<small>/10</small>`;
+    $("before").style.color = color(b.overall);
+    $("after").style.color = color(a.overall);
+    const g = $("gaugebar");
+    g.style.width = (a.overall * 10) + "%";
+    g.style.background = color(a.overall);
+    $("dims").innerHTML = Object.keys(a.scores).map((d) => `
+      <li><span>${esc(LABELS[d])}</span>
+        <span style="display:grid;gap:3px">
+          <span class="bar"><i class="b" style="width:${b.scores[d] * 10}%"></i></span>
+          <span class="bar"><i style="width:${a.scores[d] * 10}%;background:var(--ok)"></i></span>
+        </span>
+        <span class="n">${b.scores[d]} → ${a.scores[d]}</span></li>`).join("");
+  }
+
+  function buildFields(r) {
+    $("detailsCard").hidden = !r.missing.length;
+    $("fields").innerHTML = r.missing.map((m, i) => `
+      <label for="d${i}">${esc(m.question)}</label>
+      <input id="d${i}" data-label="${esc(m.label)}" placeholder="${esc(m.placeholder.replace(/^\[|\]$/g, ""))}" autocomplete="off">`).join("");
+    for (const el of $("fields").querySelectorAll("input")) {
+      el.addEventListener("input", () => { answers[el.dataset.label] = el.value; render(); });
+    }
+  }
+
+  $("chips").insertAdjacentHTML("beforeend", EXAMPLES.map((e) => `<button type="button" class="chip">${esc(e)}</button>`).join(""));
+  $("chips").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".chip");
+    if (!btn) return;
+    $("idea").value = btn.textContent;
+    render();
+  });
+  $("f").addEventListener("submit", (ev) => { ev.preventDefault(); render(); });
+  $("idea").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); render(); }
+  });
+  $("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(PT.improveLocal($("idea").value.trim() || EXAMPLES[0], answers).prompt);
+      $("copy").textContent = "Copied";
+    } catch (e) {
+      const sel = window.getSelection(), range = document.createRange();
+      range.selectNodeContents($("out")); sel.removeAllRanges(); sel.addRange(range);
+      $("copy").textContent = "Selected: press Ctrl/Cmd+C";
+    }
+    setTimeout(() => { $("copy").textContent = "Copy"; }, 2000);
+  });
+  $("ver").textContent = "v" + PT.version;
+  $("idea").value = EXAMPLES[0];
+  render();
+}
+</script>
+</body>
+</html>

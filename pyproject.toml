@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,20 +7,41 @@ name = "prompttinker"
 version = "1.0.0"
 description = "Turn rough ideas into better AI prompts. Works offline, zero dependencies."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
 dependencies = []
 keywords = ["prompt", "prompt-engineering", "llm", "cli", "chatgpt", "claude", "lm-studio"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Environment :: Console",
     "Operating System :: OS Independent",
     "Topic :: Utilities",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ovbrav/prompttinker"
+Issues = "https://github.com/ovbrav/prompttinker/issues"
+Changelog = "https://github.com/ovbrav/prompttinker/blob/main/CHANGELOG.md"
 
 [project.scripts]
 prompttinker = "prompttinker.cli:main"
 
 [tool.setuptools]
 packages = ["prompttinker"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E701"]
+
+[tool.ruff.lint.per-file-ignores]
+# Long regexes and prompt text read better on one line.
+"prompttinker/{recipes,templates,checker,ai}.py" = ["E501"]
+
+[tool.coverage.run]
+source = ["prompttinker"]
+omit = ["prompttinker/__main__.py"]
