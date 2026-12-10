@@ -56,13 +56,13 @@ You need Python 3.9 or newer. Check with `python3 --version`
 (on a Mac, install it from [python.org](https://www.python.org/downloads/) if it's missing).
 
 ```bash
-pip install git+https://github.com/YOUR-USERNAME/prompttinker.git
+pip install git+https://github.com/ovbrav/prompttinker.git
 ```
 
 Or, to try it without installing anything, download the code and run it from the folder:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/prompttinker.git
+git clone https://github.com/ovbrav/prompttinker.git
 cd prompttinker
 python3 -m prompttinker improve "write a cover letter for a barista job"
 ```
