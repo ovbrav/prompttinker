@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompttinker"
+version = "1.0.0"
+description = "Turn rough ideas into better AI prompts. Works offline, zero dependencies."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["prompt", "prompt-engineering", "llm", "cli", "chatgpt", "claude", "lm-studio"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Environment :: Console",
+    "Operating System :: OS Independent",
+    "Topic :: Utilities",
+]
+
+[project.scripts]
+prompttinker = "prompttinker.cli:main"
+
+[tool.setuptools]
+packages = ["prompttinker"]
